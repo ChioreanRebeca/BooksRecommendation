@@ -13,5 +13,6 @@
         </ul>
         <br><a href="books" style="color: #FF8BA7;">&larr; Back to List</a>
     </div>
+    <jsp:include page="chat.jsp" />
 </body>
 </html>

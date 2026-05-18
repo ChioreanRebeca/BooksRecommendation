@@ -2,6 +2,7 @@
 <%@ page import="java.util.List" %>
 <html>
 <head><title>Book Recommender</title></head>
+
 <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #FAEEE7; display: flex; flex-direction: column; gap: 20px;">
 
     <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
@@ -81,6 +82,6 @@
             <button type="submit" style="background:#333; color:white; border:none; padding:10px 15px; cursor:pointer; border-radius: 4px;">Upload & Visualize</button>
         </form>
     </div>
-
+<jsp:include page="chat.jsp" />
 </body>
 </html>

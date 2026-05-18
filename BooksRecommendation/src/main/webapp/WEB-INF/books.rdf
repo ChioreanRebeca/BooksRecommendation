@@ -1,39 +1,49 @@
-<rdf:RDF
-    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-    xmlns:ex="http://example.org/bookrec#">
-  <ex:User rdf:about="http://example.org/bookrec#Bob">
-    <ex:hasReadingLevel>Beginner</ex:hasReadingLevel>
-    <ex:prefersTheme>Mystery</ex:prefersTheme>
-  </ex:User>
-  <ex:User rdf:about="http://example.org/bookrec#Alice">
-    <ex:hasReadingLevel>Intermediate</ex:hasReadingLevel>
-    <ex:prefersTheme>Science Fiction</ex:prefersTheme>
-  </ex:User>
-  <ex:Book rdf:about="http://example.org/bookrec#edasd">
-    <ex:suitableFor>Beginner</ex:suitableFor>
-    <ex:hasTheme>Fantasy</ex:hasTheme>
-  </ex:Book>
-  <ex:Book rdf:about="http://example.org/bookrec#Dune">
-    <ex:hasTheme>Science Fiction</ex:hasTheme>
-    <ex:hasTheme>Fantasy</ex:hasTheme>
-    <ex:suitableFor>Advanced</ex:suitableFor>
-  </ex:Book>
-  <ex:Book rdf:about="http://example.org/bookrec#The_Silent_Patient">
-    <ex:hasTheme>Mystery</ex:hasTheme>
-    <ex:hasTheme>Murder</ex:hasTheme>
-    <ex:suitableFor>Intermediate</ex:suitableFor>
-  </ex:Book>
-  <ex:Book rdf:about="http://example.org/bookrec#Harry_Potter">
-    <ex:suitableFor>Beginner</ex:suitableFor>
-    <ex:hasTheme>Murder</ex:hasTheme>
-  </ex:Book>
-  <ex:Book rdf:about="http://example.org/bookrec#aaa">
-    <ex:hasTheme>Mystery</ex:hasTheme>
-    <ex:suitableFor>Advanced</ex:suitableFor>
-  </ex:Book>
-  <ex:Book rdf:about="http://example.org/bookrec#Hunger_Games">
-    <ex:hasTheme>Science Fiction</ex:hasTheme>
-    <ex:hasTheme>Fantasy</ex:hasTheme>
-    <ex:suitableFor>Beginner</ex:suitableFor>
-  </ex:Book>
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:ex="http://example.org/bookrec#">
+
+    <rdf:Description rdf:about="http://example.org/bookrec#Alice">
+        <rdf:type rdf:resource="http://example.org/bookrec#User"/>
+        <ex:hasReadingLevel>Intermediate</ex:hasReadingLevel>
+        <ex:prefersTheme>Science Fiction</ex:prefersTheme>
+    </rdf:Description>
+
+    <rdf:Description rdf:about="http://example.org/bookrec#Bob">
+        <rdf:type rdf:resource="http://example.org/bookrec#User"/>
+        <ex:hasReadingLevel>Beginner</ex:hasReadingLevel>
+        <ex:prefersTheme>Mystery</ex:prefersTheme>
+    </rdf:Description>
+
+    <rdf:Description rdf:about="http://example.org/bookrec#Dune">
+        <rdf:type rdf:resource="http://example.org/bookrec#Book"/>
+        <ex:hasTheme>Science Fiction</ex:hasTheme>
+        <ex:hasTheme>Fantasy</ex:hasTheme>
+        <ex:suitableFor>Advanced</ex:suitableFor>
+        <ex:hasAuthor>Frank Herbert</ex:hasAuthor>
+    </rdf:Description>
+
+    <rdf:Description rdf:about="http://example.org/bookrec#The_Silent_Patient">
+        <rdf:type rdf:resource="http://example.org/bookrec#Book"/>
+        <ex:hasTheme>Mystery</ex:hasTheme>
+        <ex:hasTheme>Murder</ex:hasTheme>
+        <ex:suitableFor>Intermediate</ex:suitableFor>
+        <ex:hasAuthor>Alex Michaelides</ex:hasAuthor>
+    </rdf:Description>
+
+    <rdf:Description rdf:about="http://example.org/bookrec#Hunger_Games">
+        <rdf:type rdf:resource="http://example.org/bookrec#Book"/>
+        <ex:hasTheme>Science Fiction</ex:hasTheme>
+        <ex:hasTheme>Fantasy</ex:hasTheme>
+        <ex:suitableFor>Beginner</ex:suitableFor>
+        <ex:hasAuthor>Suzanne Collins</ex:hasAuthor>
+    </rdf:Description>
+
+    <rdf:Description rdf:about="http://example.org/bookrec#Harry_Potter">
+        <rdf:type rdf:resource="http://example.org/bookrec#Book"/>
+        <ex:hasTheme>Fantasy</ex:hasTheme>
+        <ex:hasTheme>Magic</ex:hasTheme>
+        <ex:suitableFor>Beginner</ex:suitableFor>
+        <ex:hasAuthor>Gigel</ex:hasAuthor>
+    </rdf:Description>
+
 </rdf:RDF>
