@@ -1,0 +1,35 @@
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:ex="http://example.org/bookrec#">
+  <ex:User rdf:about="http://example.org/bookrec#Bob">
+    <ex:prefersTheme>Mystery</ex:prefersTheme>
+    <ex:hasReadingLevel>Beginner</ex:hasReadingLevel>
+  </ex:User>
+  <ex:User rdf:about="http://example.org/bookrec#Alice">
+    <ex:prefersTheme>Science Fiction</ex:prefersTheme>
+    <ex:hasReadingLevel>Intermediate</ex:hasReadingLevel>
+  </ex:User>
+  <ex:Book rdf:about="http://example.org/bookrec#edasd">
+    <ex:hasTheme>Fantasy</ex:hasTheme>
+    <ex:suitableFor>Beginner</ex:suitableFor>
+  </ex:Book>
+  <ex:Book rdf:about="http://example.org/bookrec#Dune">
+    <ex:suitableFor>Advanced</ex:suitableFor>
+    <ex:hasTheme>Fantasy</ex:hasTheme>
+    <ex:hasTheme>Science Fiction</ex:hasTheme>
+  </ex:Book>
+  <ex:Book rdf:about="http://example.org/bookrec#The_Silent_Patient">
+    <ex:suitableFor>Intermediate</ex:suitableFor>
+    <ex:hasTheme>Murder</ex:hasTheme>
+    <ex:hasTheme>Mystery</ex:hasTheme>
+  </ex:Book>
+  <ex:Book rdf:about="http://example.org/bookrec#Hunger_Games">
+    <ex:suitableFor>Beginner</ex:suitableFor>
+    <ex:hasTheme>Fantasy</ex:hasTheme>
+    <ex:hasTheme>Science Fiction</ex:hasTheme>
+  </ex:Book>
+  <ex:Book rdf:about="http://example.org/bookrec#">
+    <ex:hasTheme>Fantasy</ex:hasTheme>
+    <ex:suitableFor>Beginner</ex:suitableFor>
+  </ex:Book>
+</rdf:RDF>
