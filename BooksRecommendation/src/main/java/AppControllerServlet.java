@@ -15,7 +15,7 @@ public class AppControllerServlet extends HttpServlet {
         Model model = JenaHelper.loadModel(getServletContext());
 
         if ("/books".equals(path)) {
-            // EXERCISE 4: LIST BOOKS
+            // Fetch all books for the list AND the dropdown menu
             String qs = "PREFIX ex: <" + JenaHelper.NS + "> PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> " +
                     "SELECT ?book WHERE { ?book rdf:type ex:Book . }";
             List<String> books = new ArrayList<>();
@@ -29,7 +29,6 @@ public class AppControllerServlet extends HttpServlet {
             req.getRequestDispatcher("/books.jsp").forward(req, resp);
 
         } else if ("/bookDetails".equals(path)) {
-            // EXERCISE 4: DEDICATED BOOK PAGE
             String bookId = req.getParameter("id");
             Resource bookRes = model.getResource(JenaHelper.NS + bookId);
 
@@ -48,27 +47,77 @@ public class AppControllerServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // EXERCISE 3: ADD OR MODIFY A BOOK
         String action = req.getParameter("action");
-        String bookName = req.getParameter("bookName").replace(" ", "_");
-        String level = req.getParameter("level");
-
         Model model = JenaHelper.loadModel(getServletContext());
-        Resource bookRes = model.createResource(JenaHelper.NS + bookName);
+
         Property typeProp = model.createProperty("http://www.w3.org/1999/02/22-rdf-syntax-ns#type");
         Property bookClass = model.createProperty(JenaHelper.NS + "Book");
         Property suitableForProp = model.createProperty(JenaHelper.NS + "suitableFor");
+        Property hasThemeProp = model.createProperty(JenaHelper.NS + "hasTheme");
 
         if ("ADD".equals(action)) {
-            bookRes.addProperty(typeProp, bookClass);
-            bookRes.addProperty(suitableForProp, level);
-            bookRes.addProperty(model.createProperty(JenaHelper.NS + "hasTheme"), "Fantasy"); // Default theme
-        } else if ("MODIFY".equals(action)) {
-            model.removeAll(bookRes, suitableForProp, null);
-            bookRes.addProperty(suitableForProp, level);
+            // Check for null before replacing spaces
+            String rawBookName = req.getParameter("bookName");
+            if (rawBookName != null && !rawBookName.trim().isEmpty()) {
+                String bookName = rawBookName.replace(" ", "_");
+                String level = req.getParameter("level");
+                String[] themes = req.getParameterValues("themes");
+
+                Resource bookRes = model.createResource(JenaHelper.NS + bookName);
+                bookRes.addProperty(typeProp, bookClass);
+                bookRes.addProperty(suitableForProp, level);
+
+                if (themes != null) {
+                    for (String theme : themes) {
+                        bookRes.addProperty(hasThemeProp, theme);
+                    }
+                }
+            }
+        }
+        else if ("MODIFY".equals(action)) {
+            String targetBookId = req.getParameter("targetBookId");
+            String rawNewTitle = req.getParameter("newTitle");
+            String newLevel = req.getParameter("newLevel");
+            String[] newThemes = req.getParameterValues("newThemes");
+
+
+            String newTitle = (rawNewTitle != null && !rawNewTitle.trim().isEmpty()) ? rawNewTitle.replace(" ", "_") : null;
+
+            if (targetBookId != null && !targetBookId.isEmpty()) {
+                Resource oldBook = model.getResource(JenaHelper.NS + targetBookId);
+                Resource activeBook = oldBook;
+
+
+                if (newTitle != null && !newTitle.equals(targetBookId)) {
+                    activeBook = model.createResource(JenaHelper.NS + newTitle);
+
+
+                    StmtIterator iter = oldBook.listProperties();
+                    while (iter.hasNext()) {
+                        Statement stmt = iter.nextStatement();
+                        activeBook.addProperty(stmt.getPredicate(), stmt.getObject());
+                    }
+
+                    model.removeAll(oldBook, null, null);
+                }
+
+
+                if (newLevel != null && !newLevel.isEmpty()) {
+                    model.removeAll(activeBook, suitableForProp, null);
+                    activeBook.addProperty(suitableForProp, newLevel);
+                }
+
+
+                if (newThemes != null && newThemes.length > 0) {
+                    model.removeAll(activeBook, hasThemeProp, null); // Clear old themes
+                    for (String theme : newThemes) {
+                        activeBook.addProperty(hasThemeProp, theme);
+                    }
+                }
+            }
         }
 
         JenaHelper.saveModel(model, getServletContext());
-        resp.sendRedirect("books");
+        resp.sendRedirect("books"); // Refresh the page to show updates
     }
 }
