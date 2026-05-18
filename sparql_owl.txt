@@ -1,0 +1,43 @@
+# Query 1
+PREFIX ex: <http://example.org/bookrec#>
+SELECT ?book ?level
+WHERE {
+  ?book a ex:Book .
+  ?book ex:suitableFor ?level .
+}
+
+# Query 2
+PREFIX ex: <http://example.org/bookrec#>
+SELECT ?book
+WHERE {
+  ?book a ex:Book .
+  ?book ex:hasTheme ex:ScienceFiction .
+}
+
+# Query 3
+PREFIX ex: <http://example.org/bookrec#>
+SELECT ?user ?theme
+WHERE {
+  ?user a ex:User .
+  ?user ex:prefersTheme ?theme .
+}
+
+# Query 4
+PREFIX ex: <http://example.org/bookrec#>
+SELECT ?book
+WHERE {
+  ex:Bob ex:hasReadingLevel ?userLevel .
+  ex:Bob ex:prefersTheme ?userTheme .
+  ?book a ex:Book .
+  ?book ex:suitableFor ?userLevel .
+  ?book ex:hasTheme ?userTheme .
+}
+
+# Query 5
+PREFIX ex: <http://example.org/bookrec#>
+SELECT ?book ?level
+WHERE {
+  ?book a ex:Book .
+  ?book ex:suitableFor ?level .
+  FILTER (?level IN (ex:Advanced, ex:Intermediate))
+}

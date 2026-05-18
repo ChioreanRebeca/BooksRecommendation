@@ -66,4 +66,11 @@
         <hasTheme rdf:resource="#ScienceFiction"/>
         <hasTheme rdf:resource="#Fantasy"/>
     </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="#EnderGame">
+        <rdf:type rdf:resource="#Book"/>
+        <suitableFor rdf:resource="#Intermediate"/>
+        <hasTheme rdf:resource="#ScienceFiction"/>
+    </owl:NamedIndividual>
+    
 </rdf:RDF>
