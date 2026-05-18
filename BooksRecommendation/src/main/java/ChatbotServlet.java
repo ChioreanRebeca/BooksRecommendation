@@ -12,69 +12,74 @@ public class ChatbotServlet extends HttpServlet {
 
     @Override
     public void init() throws ServletException {
-        try {
-            System.out.println("=== SERVLET INIT STARTING ===");
+        System.out.println("=== SERVLET INIT STARTING ===");
 
-            // Try loading from cache first — skips all embedding calls on restart
-            if (RAGService.loadCache()) {
-                System.out.println("=== SKIPPING INDEXING, LOADED FROM CACHE ===");
-                return;
-            }
-
-            System.out.println("Initializing Vector DB from books.rdf...");
-
-            Model model = JenaHelper.loadModel(getServletContext());
-
-            String qs = "PREFIX ex: <" + JenaHelper.NS + "> " +
-                    "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> " +
-                    "SELECT ?book WHERE { ?book rdf:type ex:Book . }";
-
-            try (QueryExecution qe = QueryExecutionFactory.create(qs, model)) {
-                ResultSet results = qe.execSelect();
-
-                while (results.hasNext()) {
-                    Resource bookRes = results.next().getResource("book");
-
-                    String title = bookRes.getLocalName();
-                    if (title == null || title.isEmpty()) continue;
-                    title = title.replace("_", " ");
-
-                    Statement levelStmt = bookRes.getProperty(model.getProperty(JenaHelper.NS + "suitableFor"));
-                    String level = "Unknown";
-                    if (levelStmt != null) {
-                        level = levelStmt.getObject().isLiteral() ? levelStmt.getString() : levelStmt.getObject().asResource().getLocalName();
-                    }
-
-                    List<String> themes = new ArrayList<>();
-                    StmtIterator themeIter = bookRes.listProperties(model.getProperty(JenaHelper.NS + "hasTheme"));
-                    while (themeIter.hasNext()) {
-                        Statement tStmt = themeIter.nextStatement();
-                        themes.add(tStmt.getObject().isLiteral() ? tStmt.getString() : tStmt.getObject().asResource().getLocalName());
-                    }
-                    String themeStr = themes.isEmpty() ? "None" : String.join(", ", themes);
-
-                    Statement authorStmt = bookRes.getProperty(model.getProperty(JenaHelper.NS + "hasAuthor"));
-                    String author = "Unknown";
-                    if (authorStmt != null) {
-                        author = authorStmt.getObject().isLiteral() ? authorStmt.getString() : authorStmt.getObject().asResource().getLocalName();
-                    } else {
-                        if (title.equalsIgnoreCase("Harry Potter")) author = "Gigel";
-                        else if (title.equalsIgnoreCase("Dune")) author = "Frank Herbert";
-                        else if (title.equalsIgnoreCase("The Silent Patient")) author = "Alex Michaelides";
-                    }
-
-                    RAGService.indexBook(title, author, themeStr, level);
+        // Run indexing in background so Tomcat doesn't timeout
+        Thread backgroundThread = new Thread(() -> {
+            try {
+                if (RAGService.loadCache()) {
+                    System.out.println("=== SKIPPING INDEXING, LOADED FROM CACHE ===");
+                    return;
                 }
+
+                System.out.println("Initializing Vector DB from books.rdf...");
+
+                Model model = JenaHelper.loadModel(getServletContext());
+
+                String qs = "PREFIX ex: <" + JenaHelper.NS + "> " +
+                        "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> " +
+                        "SELECT ?book WHERE { ?book rdf:type ex:Book . }";
+
+                try (QueryExecution qe = QueryExecutionFactory.create(qs, model)) {
+                    ResultSet results = qe.execSelect();
+
+                    while (results.hasNext()) {
+                        Resource bookRes = results.next().getResource("book");
+
+                        String title = bookRes.getLocalName();
+                        if (title == null || title.isEmpty()) continue;
+                        title = title.replace("_", " ");
+
+                        Statement levelStmt = bookRes.getProperty(model.getProperty(JenaHelper.NS + "suitableFor"));
+                        String level = "Unknown";
+                        if (levelStmt != null) {
+                            level = levelStmt.getObject().isLiteral() ? levelStmt.getString() : levelStmt.getObject().asResource().getLocalName();
+                        }
+
+                        List<String> themes = new ArrayList<>();
+                        StmtIterator themeIter = bookRes.listProperties(model.getProperty(JenaHelper.NS + "hasTheme"));
+                        while (themeIter.hasNext()) {
+                            Statement tStmt = themeIter.nextStatement();
+                            themes.add(tStmt.getObject().isLiteral() ? tStmt.getString() : tStmt.getObject().asResource().getLocalName());
+                        }
+                        String themeStr = themes.isEmpty() ? "None" : String.join(", ", themes);
+
+                        Statement authorStmt = bookRes.getProperty(model.getProperty(JenaHelper.NS + "hasAuthor"));
+                        String author = "Unknown";
+                        if (authorStmt != null) {
+                            author = authorStmt.getObject().isLiteral() ? authorStmt.getString() : authorStmt.getObject().asResource().getLocalName();
+                        } else {
+                            if (title.equalsIgnoreCase("Harry Potter")) author = "Gigel";
+                            else if (title.equalsIgnoreCase("Dune")) author = "Frank Herbert";
+                            else if (title.equalsIgnoreCase("The Silent Patient")) author = "Alex Michaelides";
+                        }
+
+                        RAGService.indexBook(title, author, themeStr, level);
+                    }
+                }
+
+                RAGService.saveCache();
+                System.out.println("=== Vector DB Ready & Populated! ===");
+
+            } catch (Exception e) {
+                System.err.println("=== BACKGROUND INDEXING FAILED: " + e.getMessage() + " ===");
+                e.printStackTrace();
             }
+        });
 
-            // Save cache so next restart is instant
-            RAGService.saveCache();
-            System.out.println("Vector DB Ready & Populated from XML/RDF Data!");
-
-        } catch (Exception e) {
-            System.err.println("Failed to initialize Vector DB. Make sure LMStudio is running its Local Server!");
-            e.printStackTrace();
-        }
+        backgroundThread.setDaemon(true);
+        backgroundThread.start();
+        System.out.println("=== INIT DONE, INDEXING RUNNING IN BACKGROUND ===");
     }
 
     @Override

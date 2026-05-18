@@ -3,6 +3,12 @@ import java.net.URI;
 import java.net.http.*;
 import java.util.*;
 import java.io.*;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.http.ContentType;
 
 public class RAGService {
 
@@ -61,26 +67,27 @@ public class RAGService {
         jsonBody.addProperty("model", "text-embedding-nomic-embed-text-v1.5");
         jsonBody.addProperty("input", text);
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(LM_STUDIO_URL + "/embeddings"))
-                .header("Content-Type", "application/json")
-                .timeout(java.time.Duration.ofMinutes(5))
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody.toString()))
-                .build();
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost post = new HttpPost(LM_STUDIO_URL + "/embeddings");
+            post.setEntity(new StringEntity(jsonBody.toString(), ContentType.APPLICATION_JSON));
 
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        System.out.println("=== EMBEDDING RESPONSE STATUS: " + response.statusCode() + " ===");
-        System.out.println("=== EMBEDDING RESPONSE BODY: " + response.body().substring(0, Math.min(200, response.body().length())) + "... ===");
+            String responseBody = httpClient.execute(post, response -> {
+                System.out.println("=== EMBEDDING STATUS: " + response.getCode() + " ===");
+                return EntityUtils.toString(response.getEntity());
+            });
 
-        JsonObject jsonResp = JsonParser.parseString(response.body()).getAsJsonObject();
-        JsonArray data = jsonResp.getAsJsonArray("data").get(0).getAsJsonObject().getAsJsonArray("embedding");
+            System.out.println("=== EMBEDDING BODY: " + responseBody.substring(0, Math.min(200, responseBody.length())) + "... ===");
 
-        double[] embedding = new double[data.size()];
-        for (int i = 0; i < data.size(); i++) {
-            embedding[i] = data.get(i).getAsDouble();
+            JsonObject jsonResp = JsonParser.parseString(responseBody).getAsJsonObject();
+            JsonArray data = jsonResp.getAsJsonArray("data").get(0).getAsJsonObject().getAsJsonArray("embedding");
+
+            double[] embedding = new double[data.size()];
+            for (int i = 0; i < data.size(); i++) {
+                embedding[i] = data.get(i).getAsDouble();
+            }
+            System.out.println("=== EMBEDDING VECTOR SIZE: " + embedding.length + " ===");
+            return embedding;
         }
-        System.out.println("=== EMBEDDING VECTOR SIZE: " + embedding.length + " ===");
-        return embedding;
     }
 
     private static double cosineSimilarity(double[] vectorA, double[] vectorB) {
@@ -142,24 +149,25 @@ public class RAGService {
         jsonBody.addProperty("temperature", 0.3);
         jsonBody.add("messages", messages);
 
-        System.out.println("=== SENDING TO LM STUDIO: " + jsonBody.toString().substring(0, Math.min(200, jsonBody.toString().length())) + "... ===");
+        System.out.println("=== SENDING TO LM STUDIO ===");
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(LM_STUDIO_URL + "/chat/completions"))
-                .header("Content-Type", "application/json")
-                .timeout(java.time.Duration.ofMinutes(5))
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody.toString()))
-                .build();
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost post = new HttpPost(LM_STUDIO_URL + "/chat/completions");
+            post.setEntity(new StringEntity(jsonBody.toString(), ContentType.APPLICATION_JSON));
 
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        System.out.println("=== LM STUDIO RESPONSE STATUS: " + response.statusCode() + " ===");
-        System.out.println("=== LM STUDIO RAW RESPONSE: " + response.body() + " ===");
+            String responseBody = httpClient.execute(post, response -> {
+                System.out.println("=== CHAT STATUS: " + response.getCode() + " ===");
+                return EntityUtils.toString(response.getEntity());
+            });
 
-        JsonObject jsonResp = JsonParser.parseString(response.body()).getAsJsonObject();
-        String reply = jsonResp.getAsJsonArray("choices").get(0).getAsJsonObject()
-                .getAsJsonObject("message").get("content").getAsString();
+            System.out.println("=== LM STUDIO RAW RESPONSE: " + responseBody + " ===");
 
-        System.out.println("=== FINAL REPLY: " + reply + " ===");
-        return reply;
+            JsonObject jsonResp = JsonParser.parseString(responseBody).getAsJsonObject();
+            String reply = jsonResp.getAsJsonArray("choices").get(0).getAsJsonObject()
+                    .getAsJsonObject("message").get("content").getAsString();
+
+            System.out.println("=== FINAL REPLY: " + reply + " ===");
+            return reply;
+        }
     }
 }
